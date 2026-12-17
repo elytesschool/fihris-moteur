@@ -117,10 +117,10 @@ function toks(s){return (norm(s).match(/[a-z0-9ء-ي]+/g)||[]).filter(w=>w.lengt
 /* ---------- index ---------- */
 let V=[],S=[],P=[],D=[],INV=new Map(),AVG=0;
 async function load(u){const r=await fetch(u);return r.json()}
-let GL=[],GPH=new Map();
+let GL=[],GPH=new Map(),GRAW=[];
 Promise.all([load('videos.json'),load('segments.json'),load('posts.json'),fetch('glossary.txt').then(r=>r.text()).catch(()=>'')]).then(([v,s,p,g])=>{
   V=v;S=s;P=p;
-  g.split('\n').forEach(l=>{const terms=l.split('|').map(t=>toks(t)).filter(t=>t.length);if(!terms.length)return;const ci=GL.length;GL.push(terms);for(const t of terms)GPH.set(t.join(' '),ci)});
+  g.split('\n').forEach(l=>{const terms=l.split('|').map(t=>toks(t)).filter(t=>t.length);if(!terms.length)return;const ci=GL.length;GL.push(terms);GRAW.push(l.split('|').map(x=>x.trim()).filter(Boolean));for(const t of terms)GPH.set(t.join(' '),ci)});
   S.forEach((x,i)=>D.push({t:'v',i,text:x.t,extra:(V[x.v].title||'')+' '+(x.h||'')}));
   P.forEach((x,i)=>D.push({t:'p',i,text:x.t,extra:''}));
   let tot=0;
@@ -186,7 +186,7 @@ function parse(q){
   for(let len=Math.min(6,qt.length);len>=1;len--)for(let i=0;i+len<=qt.length;i++){
     if(used.slice(i,i+len).some(Boolean))continue;
     const ph=qt.slice(i,i+len).join(' ');const ci=GPH.get(ph);if(ci===undefined)continue;
-    for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci]});}
+    for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci],raw:GRAW[ci]});}
   const hasC=clauses.length>0;
   qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]],opt:hasC})});
   return clauses;
@@ -207,7 +207,7 @@ function run(){
   const allowed=new Set(docs);
   const ranked=bm25(qw).filter(([id])=>allowed.has(id)).slice(0,300).map(x=>x[0]);
   const syn=cl.filter(c=>c.phrases.length>1);
-  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents : '+syn.map(c=>c.phrases.map(p=>p.join(' ')).slice(0,8).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels.':''}</p></div>`:'';
+  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents : '+syn.map(c=>(c.raw||[]).slice(0,10).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels.':''}</p></div>`:'';
   render({qset:new Set(qw.keys()),...group(ranked)});
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
