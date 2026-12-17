@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>فهرس · Moteur de recherche</title>
+<title>Index فهرس · Moteur de recherche · محرك البحث</title>
 <meta name="claude:search" content="Version autonome du moteur de recherche dans les vidéos et les publications d'un enseignant en économie islamique, sans compte requis. On tape une question en français, en arabe ou en anglais et on obtient les vidéos à la bonne minute et les publications liées. Bandeau bleu encre et fiches de résultats façon index de livre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
 .top{background:var(--band);color:#fff}
-.wrap{max-width:980px;margin:0 auto}
+.wrap{max-width:980px;margin:0 auto;text-align:center}
+.sub{margin-left:auto!important;margin-right:auto!important}.sub.ar{margin-top:-14px!important;font-size:17px}
+form,.ex,.tabs,.opts{justify-content:center}.opts{flex-direction:column;gap:4px}
+.card .kind{justify-content:center}.card h3,.card .why{text-align:center}.card{text-align:start}
+.ai{text-align:center}
 h1{font:700 clamp(40px,7vw,64px)/1.05 "Reem Kufi",sans-serif;margin:0 0 6px}
 .sub{margin:0 0 26px;color:#c9d3f2;max-width:60ch}
 form{display:flex;gap:10px;flex-wrap:wrap}
@@ -64,14 +68,16 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <h1>فهرس</h1>
+  <h1>Index <span lang="ar">فهرس</span></h1>
   <p class="sub">Pose ta question, en français ou en arabe. Tu arrives directement sur la vidéo, à la minute et à la seconde où le sujet est traité, ou sur les publications qui en parlent.</p>
+  <p class="sub ar" dir="rtl" lang="ar">اطرح سؤالك بالعربية أو بالفرنسية، وستصل مباشرة إلى الفيديو في الدقيقة والثانية التي يُتناول فيها الموضوع، أو إلى المنشورات التي تتحدث عنه.</p>
   <form id="f" role="search">
-    <input id="q" type="search" dir="auto" autocomplete="off" placeholder="Ex. : le trading est-il halal ?  /  حكم العملات الرقمية" aria-label="Ta question">
-    <button class="go" type="submit">Rechercher</button>
+    <input id="q" type="search" dir="auto" autocomplete="off" placeholder="Ex. : le trading est-il halal ?  /  مثال: حكم العملات الرقمية" aria-label="Ta question">
+    <button class="go" type="submit">Rechercher · ابحث</button>
   </form>
   <div class="opts">
     <span>Astuce : la recherche comprend les équivalents français, arabes et anglais (ex. « bnpl » trouve aussi « 4 fois sans frais » et « الدفع بالتقسيط »).</span>
+    <span dir="rtl" lang="ar">نصيحة: البحث يشمل المرادفات بالعربية والفرنسية والإنجليزية (مثلاً «الدفع بالتقسيط» يجد أيضاً «bnpl» و«4 fois sans frais»).</span>
   </div>
   <div class="ex" id="ex"></div>
   <div class="stat" id="stat">Chargement de l'index…</div>
@@ -79,13 +85,14 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
 
 <main class="band"><div class="wrap">
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-t="all" aria-selected="true">Tout</button>
-    <button role="tab" data-t="v" aria-selected="false">Vidéos</button>
-    <button role="tab" data-t="p" aria-selected="false">Publications</button>
+    <button role="tab" data-t="all" aria-selected="true">Tout · الكل</button>
+    <button role="tab" data-t="v" aria-selected="false">Vidéos · الفيديوهات</button>
+    <button role="tab" data-t="p" aria-selected="false">Publications · المنشورات</button>
   </div>
   <div id="aibox"></div>
-  <div class="res" id="res"><p class="empty">Tape une question ou un mot-clé, ou choisis un exemple ci-dessus.</p></div>
+  <div class="res" id="res"><p class="empty">Tape une question ou un mot-clé, ou choisis un exemple ci-dessus.<br><span dir="rtl" lang="ar">اكتب سؤالاً أو كلمة مفتاحية، أو اختر أحد الأمثلة أعلاه.</span></p></div>
   <p class="note">Index construit à partir des vidéos de la chaîne et des publications Facebook publiées depuis 2020. Les transcriptions sont automatiques : l'orthographe peut varier. Minutage « ≈ » : estimé d'après la position dans la transcription (la vidéo peut démarrer une à deux minutes avant ou après). Minutage gris : le lien direct de la vidéo manque, le bouton ouvre une recherche YouTube.</p>
+  <p class="note ar" dir="rtl" lang="ar" style="border:0;margin-top:6px;padding-top:0">فُهرس هذا المحرك انطلاقاً من فيديوهات القناة ومنشورات فيسبوك المنشورة منذ 2020. التفريغ النصي آلي، وقد يختلف الإملاء. التوقيت المسبوق بـ «≈» تقديري حسب موضع المقطع في النص (قد يبدأ الفيديو قبل أو بعد دقيقة أو دقيقتين). التوقيت الرمادي: الرابط المباشر للفيديو غير متوفر، والزر يفتح بحثاً في يوتيوب.</p>
 </div></main>
 
 <script>
@@ -126,7 +133,7 @@ Promise.all([load('videos.json'),load('segments.json'),load('posts.json'),fetch(
   let tot=0;
   D.forEach((d,id)=>{const ts=toks(d.text);d.len=ts.length;tot+=ts.length;const tf=new Map();for(const w of ts)tf.set(w,(tf.get(w)||0)+1);for(const [w,c] of tf){let a=INV.get(w);if(!a)INV.set(w,a=[]);a.push(id,c)}});
   AVG=tot/D.length;
-  $('#stat').textContent=`${V.filter(x=>x.kind==='video').length} vidéos (français, arabe, anglais) · ${S.length.toLocaleString('fr')} passages · ${P.length.toLocaleString('fr')} publications indexées`;
+  $('#stat').textContent=`${V.filter(x=>x.kind==='video').length} vidéos (français, arabe, anglais) · ${S.length.toLocaleString('fr')} passages · ${P.length.toLocaleString('fr')} publications indexées — ${V.filter(x=>x.kind==='video').length} فيديو · ${P.length} منشور`;
   if(location.hash.length>1){try{$('#q').value=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ');run()}catch(e){}}
 }).catch(()=>{$('#stat').textContent='Impossible de charger l\'index.'});
 
@@ -153,11 +160,11 @@ function segRow(si,qset){const x=S[si],v=V[x.v];const has=x.s>=0;const lab=(x.a?
   const t=has?(v.url?`<a class="ts${x.a?' est':''}" href="${esc(turl(v.url,x.s))}" target="_blank" rel="noopener"${tip}>▶ ${lab}</a>`:`<a class="ts off" href="${esc(ytq(v))}" target="_blank" rel="noopener" title="Lien direct manquant : ouvre une recherche YouTube">${lab}</a>`):(v.url?`<a class="ts" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Ouvrir</a>`:`<span class="ts off">Texte</span>`);
   return `<div class="seg">${t}<div class="txt" dir="auto">${x.h?'<b>'+esc(x.h)+'</b> · ':''}${snippet(x.t,qset)}</div></div>`}
 function videoCard(g,qset){const v=V[g.v];
-  return `<article class="card${g.pick?' pick':''}"><div class="kind">${v.kind==='resume'?'Résumé écrit':'Vidéo'}${v.date?' · '+esc(v.date):''}${v.lang?' · '+({fr:'Français',ar:'Arabe',en:'Anglais'}[v.lang]||''):''} · ${g.segs.length} passage${g.segs.length>1?'s':''}${v.url?'':' · <a href="'+esc(ytq(v))+'" target="_blank" rel="noopener">chercher sur YouTube ↗</a>'}</div><h3 dir="auto">${esc(v.title)}</h3>${g.why?`<p class="why" dir="auto">${esc(g.why)}</p>`:''}${g.segs.slice(0,4).map(s=>segRow(s,qset)).join('')}</article>`}
+  return `<article class="card${g.pick?' pick':''}"><div class="kind">${v.kind==='resume'?'Résumé écrit · ملخص مكتوب':'Vidéo · فيديو'}${v.date?' · '+esc(v.date):''}${v.lang?' · '+({fr:'Français · فرنسية',ar:'Arabe · عربية',en:'Anglais · إنجليزية'}[v.lang]||''):''} · ${g.segs.length} passage${g.segs.length>1?'s':''} · ${g.segs.length} مقطع${v.url?'':' · <a href="'+esc(ytq(v))+'" target="_blank" rel="noopener">chercher sur YouTube · ابحث في يوتيوب ↗</a>'}</div><h3 dir="auto">${esc(v.title)}</h3>${g.why?`<p class="why" dir="auto">${esc(g.why)}</p>`:''}${g.segs.slice(0,4).map(s=>segRow(s,qset)).join('')}</article>`}
 function postCard(pi,qset,pick,why){const p=P[pi];
   const link='';
   const ext=/^https?:\/\//.test(p.l)?`<a class="plink" href="${esc(p.l)}" target="_blank" rel="noopener">Lien partagé ↗</a>`:'';
-  return `<article class="card${pick?' pick':''}"><div class="kind">Publication Facebook · ${esc(p.d)} · ${esc(p.k)}</div>${why?`<p class="why" dir="auto" style="margin-top:8px">${esc(why)}</p>`:''}<div class="txt" dir="auto" style="margin-top:8px">${snippet(p.t,qset,90)}</div>${link}${ext}</article>`}
+  return `<article class="card${pick?' pick':''}"><div class="kind">Publication Facebook · منشور فيسبوك · ${esc(p.d)}</div>${why?`<p class="why" dir="auto" style="margin-top:8px">${esc(why)}</p>`:''}<div class="txt" dir="auto" style="margin-top:8px">${snippet(p.t,qset,90)}</div>${link}${ext}</article>`}
 
 function group(hits){ // hits: doc ids ordered
   const vg=new Map(),posts=[];
@@ -172,7 +179,7 @@ function render(r){
   if(tab!=='p')videos.forEach((g,i)=>items.push({k:(g.pick?0:1)*1000+i*2,html:videoCard(g,qset)}));
   if(tab!=='v')posts.slice(0,40).forEach((pi,i)=>{const pk=picks&&picks.get('p'+pi);items.push({k:(pk?0:1)*1000+i*2+1,html:postCard(pi,qset,!!pk,pk&&pk.why)})});
   items.sort((a,b)=>a.k-b.k);
-  $('#res').innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="empty">Aucun résultat. Essaie d\'autres mots, ou pose la question dans l\'autre langue.</p>';
+  $('#res').innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="empty">Aucun résultat. Essaie d\'autres mots, ou pose la question dans l\'autre langue.<br><span dir="rtl" lang="ar">لا توجد نتائج. جرّب كلمات أخرى أو اطرح السؤال باللغة الأخرى.</span></p>';
 }
 
 /* ---------- search ---------- */
@@ -215,7 +222,7 @@ function run(){
   const allowed=new Set(docs);
   const ranked=bm25(qw).filter(([id])=>allowed.has(id)).slice(0,300).map(x=>x[0]);
   const syn=cl.filter(c=>c.phrases.length>1);
-  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents : '+syn.map(c=>(c.raw||[]).slice(0,10).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels.':''}</p></div>`:'';
+  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents · يشمل البحث أيضاً: '+syn.map(c=>(c.raw||[]).slice(0,10).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels. · لا يوجد مقطع يحتوي على كل الكلمات: نتائج جزئية.':''}</p></div>`:'';
   render({qset:new Set(qw.keys()),...group(ranked)});
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
