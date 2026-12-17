@@ -20,7 +20,7 @@ actions|أسهم|الأسهم|stocks|shares
 trading|day trading|daytrading|تداول|التداول|trader
 spéculation|مضاربة|المضاربة|speculation
 forex|فوركس|الفوركس|marché des changes
-cryptomonnaie|cryptomonnaies|crypto-monnaie|crypto-monnaies|crypto|cryptos|crypto-actif|crypto-actifs|monnaie virtuelle|monnaies virtuelles|monnaie numérique|monnaies numériques|blockchain|عملات افتراضية|العملات الافتراضية|الكريبتو|النقود الرقمية|نقود رقمية|العملة الرقمية|العملة المشفرة|عملات رقمية|العملات الرقمية|العملات المشفرة|شفريات|الشفريات|cryptocurrency|cryptocurrencies
+cryptomonnaie|cryptoonnaie|cryptoonnaies|crypto monnaie|cryptomonnaies|crypto-monnaie|crypto-monnaies|crypto|cryptos|crypto-actif|crypto-actifs|monnaie virtuelle|monnaies virtuelles|monnaie numérique|monnaies numériques|blockchain|عملات افتراضية|العملات الافتراضية|الكريبتو|النقود الرقمية|نقود رقمية|العملة الرقمية|العملة المشفرة|عملات رقمية|العملات الرقمية|العملات المشفرة|شفريات|الشفريات|cryptocurrency|cryptocurrencies
 bitcoin|بيتكوين|البيتكوين
 nft|nfts|الرموز غير القابلة للاستبدال
 or|ذهب|الذهب|gold
