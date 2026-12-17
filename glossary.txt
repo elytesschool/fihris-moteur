@@ -1,0 +1,81 @@
+bnpl|buy now pay later|crédit gratuit|crédits gratuits|paiement en plusieurs fois|paiement fractionné|2 fois sans frais|3 fois sans frais|4 fois sans frais|10 fois sans frais|2x sans frais|3x sans frais|4x sans frais|اشتر الآن وادفع لاحقا|الدفع بالتقسيط|التقسيط بدون فوائد|التقسيط بدون فائدة|قرض مجاني|كريدي مجاني
+carte de crédit|cartes de crédit|carte bancaire|credit card|بطاقة ائتمان|بطاقات الائتمان|البطاقة البنكية
+riba|ربا|الربا|usure|usury
+intérêts bancaires|intérêt bancaire|fuwaid|فوائد البنوك|الفوائد البنكية|الفوائد الربوية|فوائد بنكية|الفائدة البنكية|bank interest
+banque participative|banques participatives|banque islamique|banques islamiques|بنك تشاركي|بنوك تشاركية|البنوك التشاركية|المصارف التشاركية|مصارف تشاركية|البنك التشاركي|islamic bank|islamic banks|participative bank
+finance islamique|المالية الإسلامية|المالية الاسلامية|islamic finance
+économie islamique|الاقتصاد الإسلامي|الاقتصاد الاسلامي|islamic economy|islamic economics
+capitalisme|رأسمالية|الرأسمالية|capitalism
+libéralisme|ليبرالية|الليبرالية|liberalism
+néolibéralisme|النيوليبرالية|neoliberalism
+laïcité|sécularisme|علمانية|العلمانية|secularism
+féminisme|féministe|féministes|نسوية|النسوية|feminism|feminist
+moudawana|code de la famille|مدونة الأسرة|المدونة|family code
+polygamie|تعدد الزوجات|التعدد|polygamy
+héritage|succession|الإرث|الميراث|inheritance
+zakat|زكاة|الزكاة
+waqf|waqfs|wakf|awqaf|وقف|الوقف|أوقاف|الأوقاف|endowment
+bourse|بورصة|البورصة|stock market|stock exchange
+actions|أسهم|الأسهم|stocks|shares
+trading|day trading|daytrading|تداول|التداول|trader
+spéculation|مضاربة|المضاربة|speculation
+forex|فوركس|الفوركس|marché des changes
+cryptomonnaie|cryptomonnaies|crypto|cryptos|crypto-actifs|عملات رقمية|العملات الرقمية|العملات المشفرة|شفريات|الشفريات|cryptocurrency|cryptocurrencies
+bitcoin|بيتكوين|البيتكوين
+nft|nfts|الرموز غير القابلة للاستبدال
+or|ذهب|الذهب|gold
+inflation|تضخم|التضخم
+création monétaire|planche à billets|طباعة النقود|خلق النقود|money creation
+dette publique|الدين العمومي|الدين العام|public debt
+crédit immobilier|prêt immobilier|قرض السكن|القرض السكني|mortgage
+leasing|crédit-bail|loa|ليزنج|الليزنج|الليزينغ|إجارة|الإجارة|ijara
+murabaha|مرابحة|المرابحة
+moucharaka|musharaka|مشاركة متناقصة|المشاركة المتناقصة
+moudaraba|mudaraba|المضاربة الشرعية|عقد المضاربة
+sukuk|صكوك|الصكوك
+tawarruq|تورق|التورق
+assurance|تأمين|التأمين|insurance
+takaful|تكافل|التكافل
+gharar|غرر|الغرر
+jeux de hasard|jeux d'argent|loto|loterie|casino|maysir|قمار|القمار|ميسر|الميسر|يانصيب|gambling|lottery
+pyramide de ponzi|système pyramidal|vente pyramidale|نصب هرمي|النصب الهرمي|التسويق الهرمي|ponzi|pyramid scheme|gift legacy
+e-commerce|ecommerce|commerce en ligne|التجارة الإلكترونية|التجارة الالكترونية|تجارة إلكترونية|online business
+dropshipping|دروبشيبينغ
+crowdfunding|financement participatif|التمويل الجماعي|تمويل جماعي
+audit charia|audit sharia|التدقيق الشرعي|الرقابة الشرعية|sharia audit
+date de valeur|dates de valeur|تاريخ القيمة
+boycott|boycotter|مقاطعة|المقاطعة
+compte sur carnet|carnet|الكارني|حساب الكارني
+pea|plan d'épargne en actions
+etf|etfs|صناديق المؤشرات
+taux directeur|banque centrale|bank al maghrib|البنك المركزي|بنك المغرب|central bank
+réserve fédérale|fed|الاحتياطي الفدرالي|federal reserve
+subprimes|subprime|أزمة الرهون العقارية
+crise financière|crises financières|الأزمة المالية|الأزمات المالية|financial crisis
+salariat|salarié|الأجير|العمل المأجور
+esclavage|servitude|عبودية|العبودية|slavery
+inégalités|اللامساواة|الفوارق الطبقية|الطبقية|inequality
+pauvreté|فقر|الفقر|poverty
+démographie|natalité|fécondité|الخصوبة|demography|fertility
+loi de finances|قانون المالية
+impôts|fiscalité|ضرائب|الضرائب|ضريبة|الضريبة|taxes
+modernité|حداثة|الحداثة|modernity
+postmodernité|ما بعد الحداثة|postmodernity
+athéisme|إلحاد|الإلحاد|atheism
+rizq|subsistance|رزق|الرزق
+fatwa|fatwas|فتوى|الفتوى|فتاوى
+mariage des mineures|mariage précoce|زواج القاصرات|زواج الصغيرة|child marriage
+zina|relations hors mariage|زنا|الزنا
+pornographie|الإباحية|pornography
+shiites|chiisme|شيعة|الشيعة|shia
+coronavirus|covid|كورونا|covid-19
+palestine|gaza|فلسطين|غزة
+epstein|إبستين
+jordan peterson|peterson|جوردان بيترسون|بيترسون
+ibn khaldoun|ابن خلدون
+aristote|أرسطو|aristotle
+kahf|sourate al kahf|سورة الكهف
+liberté financière|indépendance financière|الحرية المالية|الاستقلالية المالية|financial freedom
+réussite financière|النجاح المالي|financial success
+épargne|ادخار|الادخار|saving|savings
+investissement|investir|استثمار|الاستثمار|investment

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فهرس · Moteur de recherche</title>
+<meta name="claude:search" content="Version autonome du moteur de recherche dans les vidéos et les publications d'un enseignant en économie islamique, sans compte requis. On tape une question en français, en arabe ou en anglais et on obtient les vidéos à la bonne minute et les publications liées. Bandeau bleu encre et fiches de résultats façon index de livre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, scholarly, a reference tool for students and followers.
+   IDEA: the fihris, the index at the back of a book: entry, then the exact place it lives.
+   PICTURE: the search itself, set large in a deep ink band, with a ledger of time-stamps below.
+   COLOUR and TYPE: ink blue field, white paper, one vermilion accent for time-stamps. Reem Kufi title, IBM Plex Sans Arabic body.
+   LAYOUT: full-width ink band with search, then results in one reading column with filter tabs. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1224);--ink:light-dark(#141a2e,#e9ecf5);--mut:light-dark(#5b6378,#9aa3bb);--line:light-dark(#e3e6ee,#232b45);--band:light-dark(#17295e,#101c45);--card:light-dark(#ffffff,#121a33);--acc:light-dark(#d23b22,#ff7a5c);--hl:light-dark(#fde7a8,#5b4a12);--soft:light-dark(#f3f5fa,#161f3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.top{background:var(--band);color:#fff}
+.wrap{max-width:980px;margin:0 auto}
+h1{font:700 clamp(40px,7vw,64px)/1.05 "Reem Kufi",sans-serif;margin:0 0 6px}
+.sub{margin:0 0 26px;color:#c9d3f2;max-width:60ch}
+form{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 320px;font:inherit;font-size:18px;padding:16px 18px;border-radius:12px;border:0;background:#fff;color:#141a2e;min-height:56px}
+#q:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ffb4a3;outline-offset:2px}
+.go{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:0 26px;min-height:56px;background:var(--acc);color:#fff;cursor:pointer}
+.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:14px;color:#c9d3f2;font-size:14px}
+.opts label{color:inherit;font-weight:500;display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+.opts input{width:18px;height:18px;accent-color:var(--acc)}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.ex button{font:inherit;font-size:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 14px;cursor:pointer;min-height:36px}
+.ex button:hover{background:rgba(255,255,255,.2)}
+.stat{font-size:13px;color:#a9b5de;margin-top:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{font:inherit;font-weight:500;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--mut);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.ai{background:var(--soft);border-radius:14px;padding:18px 20px;margin-bottom:22px;border:1px solid var(--line)}
+.ai h2{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:500}
+.ai p{margin:0;white-space:pre-wrap}
+.res{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card.pick{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.kind{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card h3{font-size:18px;margin:4px 0 10px;line-height:1.35}
+.why{font-size:14px;color:var(--acc);margin:-4px 0 10px}
+.seg{border-top:1px dashed var(--line);padding:10px 0 2px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.seg:first-of-type{border-top:0;padding-top:0}
+.ts{font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;white-space:nowrap;color:#fff;background:var(--acc);border-radius:8px;padding:9px 11px;text-decoration:none;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.ts.off{background:var(--soft);color:var(--mut)}.ts.est{background:light-dark(#e8704f,#c25a3c)}
+.ts:hover{filter:brightness(1.1)}
+.txt{font-size:15px;color:var(--ink);unicode-bidi:plaintext;text-align:start}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.more{font:inherit;font-size:14px;background:none;border:0;color:var(--acc);cursor:pointer;padding:6px 0;min-height:36px}
+.plink{display:inline-block;margin-top:8px;font-size:14px;color:var(--acc);font-weight:500}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.note{font-size:13px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:600px){.seg{grid-template-columns:minmax(0,1fr)}.go{flex:1}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>فهرس</h1>
+  <p class="sub">Pose ta question, en français ou en arabe. Tu arrives directement sur la vidéo, à la minute et à la seconde où le sujet est traité, ou sur les publications qui en parlent.</p>
+  <form id="f" role="search">
+    <input id="q" type="search" dir="auto" autocomplete="off" placeholder="Ex. : le trading est-il halal ?  /  حكم العملات الرقمية" aria-label="Ta question">
+    <button class="go" type="submit">Rechercher</button>
+  </form>
+  <div class="opts">
+    <span>Astuce : la recherche comprend les équivalents français, arabes et anglais (ex. « bnpl » trouve aussi « 4 fois sans frais » et « الدفع بالتقسيط »).</span>
+  </div>
+  <div class="ex" id="ex"></div>
+  <div class="stat" id="stat">Chargement de l'index…</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="all" aria-selected="true">Tout</button>
+    <button role="tab" data-t="v" aria-selected="false">Vidéos</button>
+    <button role="tab" data-t="p" aria-selected="false">Publications</button>
+  </div>
+  <div id="aibox"></div>
+  <div class="res" id="res"><p class="empty">Tape une question ou un mot-clé, ou choisis un exemple ci-dessus.</p></div>
+  <p class="note">Index construit à partir des vidéos de la chaîne et des publications Facebook publiées depuis 2020. Les transcriptions sont automatiques : l'orthographe peut varier. Minutage « ≈ » : estimé d'après la position dans la transcription (la vidéo peut démarrer une à deux minutes avant ou après). Minutage gris : le lien direct de la vidéo manque, le bouton ouvre une recherche YouTube.</p>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EX=['Le trading et la bourse sont-ils halal ?','حكم العملات الرقمية والبيتكوين','Qu\'est-ce que le waqf ?','الفوائد الربوية والتضخم','Critique du libéralisme','التأمين في الإسلام'];
+$('#ex').innerHTML=EX.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+$('#ex').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#q').value=e.target.textContent;run()}};
+
+/* ---------- normalisation & stemming (arabe + français) ---------- */
+const STOP=new Set('le la les de des du un une et en a au aux est que qui quoi dans pour par sur pas ne ce cet cette ces il elle ils on nous vous je tu se sa son ses leur leurs ou mais donc ni car y avec comme plus tout tous fait faire etre avoir c l d j m n s t qu est-ce quel quelle quels quelles comment pourquoi the of and to is in ان في من على الى عن ما هذا هذه ذلك التي الذي هو هي هم كان يعني او ثم لا لم لن قد مع كل بعض هل اذا عند فيه به لها له انه ايضا كيف لماذا'.split(' '));
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}
+const AR=/[؀-ۿ]/;
+function stem(w){
+  if(AR.test(w)){
+    if(w.length>4&&/^(وال|بال|كال|فال|لل)/.test(w))w=w.replace(/^(وال|بال|كال|فال|لل)/,'');
+    else if(w.length>3&&w.startsWith('ال'))w=w.slice(2);
+    else if(w.length>4&&/^[وف]/.test(w))w=w.slice(1);
+    if(w.length>4)w=w.replace(/(ات|ون|ين|ها|هم|يه|ان)$/,'');
+    if(w.length>3)w=w.replace(/[هي]$/,'');
+    return w;
+  }
+  if(w.length>4)w=w.replace(/(ements|ement|ations|ation|ismes|isme|istes|iste|ites|ite|ives|ive|ifs|if|euses|euse|eux|aux|ees|ee|es|s|x|e)$/,'');
+  return w;
+}
+function toks(s){return (norm(s).match(/[a-z0-9ء-ي]+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)).map(stem).filter(w=>w.length>1)}
+
+/* ---------- index ---------- */
+let V=[],S=[],P=[],D=[],INV=new Map(),AVG=0;
+async function load(u){const r=await fetch(u);return r.json()}
+let GL=[],GPH=new Map();
+Promise.all([load('videos.json'),load('segments.json'),load('posts.json'),fetch('glossary.txt').then(r=>r.text()).catch(()=>'')]).then(([v,s,p,g])=>{
+  V=v;S=s;P=p;
+  g.split('\n').forEach(l=>{const terms=l.split('|').map(t=>toks(t)).filter(t=>t.length);if(!terms.length)return;const ci=GL.length;GL.push(terms);for(const t of terms)GPH.set(t.join(' '),ci)});
+  S.forEach((x,i)=>D.push({t:'v',i,text:x.t,extra:(V[x.v].title||'')+' '+(x.h||'')}));
+  P.forEach((x,i)=>D.push({t:'p',i,text:x.t,extra:''}));
+  let tot=0;
+  D.forEach((d,id)=>{const ts=toks(d.text);d.len=ts.length;tot+=ts.length;const tf=new Map();for(const w of ts)tf.set(w,(tf.get(w)||0)+1);for(const [w,c] of tf){let a=INV.get(w);if(!a)INV.set(w,a=[]);a.push(id,c)}});
+  AVG=tot/D.length;
+  $('#stat').textContent=`${V.filter(x=>x.kind==='video').length} vidéos (français, arabe, anglais) · ${S.length.toLocaleString('fr')} passages · ${P.length.toLocaleString('fr')} publications indexées`;
+  if(location.hash.length>1){try{$('#q').value=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ');run()}catch(e){}}
+}).catch(()=>{$('#stat').textContent='Impossible de charger l\'index.'});
+
+function bm25(qw){ // qw: Map stem->weight
+  const N=D.length,sc=new Float64Array(N),k1=1.2,b=.75;
+  for(const [w,wt] of qw){const a=INV.get(w);if(!a)continue;const df=a.length/2,idf=Math.log(1+(N-df+.5)/(df+.5));
+    for(let j=0;j<a.length;j+=2){const id=a[j],tf=a[j+1],dl=D[id].len;sc[id]+=wt*idf*tf*(k1+1)/(tf+k1*(1-b+b*dl/AVG))}}
+  const out=[];for(let i=0;i<N;i++)if(sc[i]>0)out.push([i,sc[i]]);
+  return out.sort((x,y)=>y[1]-x[1]);
+}
+
+/* ---------- rendering ---------- */
+let tab='all',last=null;
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const x of $('#tabs').children)x.setAttribute('aria-selected',x===b);if(last)render(last)};
+const hms=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const turl=(u,s)=>u+(u.includes('?')?'&':'?')+'t='+Math.max(0,s-3)+'s';
+function snippet(text,qset,n=60){
+  const ws=text.split(/\s+/);let first=-1;const hit=ws.map((w,i)=>{const t=toks(w);const h=t.some(x=>qset.has(x));if(h&&first<0)first=i;return h});
+  const a=Math.max(0,(first<0?0:first)-18),e=Math.min(ws.length,a+n);
+  return (a>0?'… ':'')+ws.slice(a,e).map((w,i)=>hit[a+i]?'<mark>'+esc(w)+'</mark>':esc(w)).join(' ')+(e<ws.length?' …':'');
+}
+const ytq=v=>'https://www.youtube.com/results?search_query='+encodeURIComponent(v.title.slice(0,90)+' Talal Lahlou');
+function segRow(si,qset){const x=S[si],v=V[x.v];const has=x.s>=0;const lab=(x.a?'≈ ':'')+hms(x.s);const tip=x.a?' title="Minutage estimé à partir de la position dans la transcription"':'';
+  const t=has?(v.url?`<a class="ts${x.a?' est':''}" href="${esc(turl(v.url,x.s))}" target="_blank" rel="noopener"${tip}>▶ ${lab}</a>`:`<a class="ts off" href="${esc(ytq(v))}" target="_blank" rel="noopener" title="Lien direct manquant : ouvre une recherche YouTube">${lab}</a>`):(v.url?`<a class="ts" href="${esc(v.url)}" target="_blank" rel="noopener">▶ Ouvrir</a>`:`<span class="ts off">Texte</span>`);
+  return `<div class="seg">${t}<div class="txt" dir="auto">${x.h?'<b>'+esc(x.h)+'</b> · ':''}${snippet(x.t,qset)}</div></div>`}
+function videoCard(g,qset){const v=V[g.v];
+  return `<article class="card${g.pick?' pick':''}"><div class="kind">${v.kind==='resume'?'Résumé écrit':'Vidéo'}${v.date?' · '+esc(v.date):''}${v.lang?' · '+({fr:'Français',ar:'Arabe',en:'Anglais'}[v.lang]||''):''} · ${g.segs.length} passage${g.segs.length>1?'s':''}${v.url?'':' · <a href="'+esc(ytq(v))+'" target="_blank" rel="noopener">chercher sur YouTube ↗</a>'}</div><h3 dir="auto">${esc(v.title)}</h3>${g.why?`<p class="why" dir="auto">${esc(g.why)}</p>`:''}${g.segs.slice(0,4).map(s=>segRow(s,qset)).join('')}</article>`}
+function postCard(pi,qset,pick,why){const p=P[pi];
+  const link='';
+  const ext=/^https?:\/\//.test(p.l)?`<a class="plink" href="${esc(p.l)}" target="_blank" rel="noopener">Lien partagé ↗</a>`:'';
+  return `<article class="card${pick?' pick':''}"><div class="kind">Publication Facebook · ${esc(p.d)} · ${esc(p.k)}</div>${why?`<p class="why" dir="auto" style="margin-top:8px">${esc(why)}</p>`:''}<div class="txt" dir="auto" style="margin-top:8px">${snippet(p.t,qset,90)}</div>${link}${ext}</article>`}
+
+function group(hits){ // hits: doc ids ordered
+  const vg=new Map(),posts=[];
+  for(const id of hits){const d=D[id];if(d.t==='p'){posts.push(d.i);continue}const v=S[d.i].v;if(!vg.has(v))vg.set(v,{v,segs:[]});vg.get(v).segs.push(d.i)}
+  for(const g of vg.values())g.segs.sort((a,b)=>S[a].s-S[b].s);
+  return {videos:[...vg.values()],posts};
+}
+function render(r){
+  last=r;const {qset,picks,answer,videos,posts}=r;let h='';
+  
+  const items=[];
+  if(tab!=='p')videos.forEach((g,i)=>items.push({k:(g.pick?0:1)*1000+i*2,html:videoCard(g,qset)}));
+  if(tab!=='v')posts.slice(0,40).forEach((pi,i)=>{const pk=picks&&picks.get('p'+pi);items.push({k:(pk?0:1)*1000+i*2+1,html:postCard(pi,qset,!!pk,pk&&pk.why)})});
+  items.sort((a,b)=>a.k-b.k);
+  $('#res').innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="empty">Aucun résultat. Essaie d\'autres mots, ou pose la question dans l\'autre langue.</p>';
+}
+
+/* ---------- search ---------- */
+function hasPhrase(id,ph){if(ph.length===1)return true;const t=D[id].st||(D[id].st=' '+toks(D[id].text).join(' ')+' ');return t.includes(' '+ph.join(' ')+' ')}
+function postings(w){const a=INV.get(w);const m=new Map();if(a)for(let j=0;j<a.length;j+=2)m.set(a[j],a[j+1]);return m}
+function phraseDocs(ph){let base=null;for(const w of ph){const p=postings(w);if(!base){base=new Set(p.keys())}else{for(const id of base)if(!p.has(id))base.delete(id)}if(!base.size)break}
+  const out=new Set();if(base)for(const id of base)if(hasPhrase(id,ph))out.add(id);return out}
+function parse(q){
+  const qt=toks(q),used=new Array(qt.length).fill(false),clauses=[];
+  // concepts: longest phrase first
+  for(let len=Math.min(6,qt.length);len>=1;len--)for(let i=0;i+len<=qt.length;i++){
+    if(used.slice(i,i+len).some(Boolean))continue;
+    const ph=qt.slice(i,i+len).join(' ');const ci=GPH.get(ph);if(ci===undefined)continue;
+    for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci]});}
+  qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]]})});
+  return clauses;
+}
+function run(){
+  const q=$('#q').value.trim();if(!q||!D.length)return;
+  try{history.replaceState(null,'','#'+encodeURIComponent(q.replace(/\s+/g,'-')))}catch(e){}
+  const cl=parse(q);if(!cl.length)return;
+  // docs per clause (union of its phrases)
+  const sets=cl.map(c=>{const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
+  const cnt=new Map();sets.forEach(s=>{for(const id of s)cnt.set(id,(cnt.get(id)||0)+1)});
+  let need=cl.length,docs=[...cnt].filter(([,c])=>c===need).map(x=>x[0]);
+  let partial=false;
+  while(!docs.length&&need>1){need--;partial=true;docs=[...cnt].filter(([,c])=>c>=need).map(x=>x[0])}
+  // score with BM25 on clause tokens
+  const qw=new Map();for(const c of cl)for(const ph of c.phrases)for(const w of ph)qw.set(w,1);
+  const allowed=new Set(docs);
+  const ranked=bm25(qw).filter(([id])=>allowed.has(id)).slice(0,300).map(x=>x[0]);
+  const syn=cl.filter(c=>c.phrases.length>1);
+  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents : '+syn.map(c=>c.phrases.map(p=>p.join(' ')).slice(0,8).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels.':''}</p></div>`:'';
+  render({qset:new Set(qw.keys()),...group(ranked)});
+  $('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
+/* hauteur auto quand la page est intégrée en iframe */
+if(window.parent!==window){const send=()=>parent.postMessage({fihrisHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(send).observe(document.body);send()}
+}
+</script>
+</body>
+</html>
