@@ -180,13 +180,21 @@ function hasPhrase(id,ph){if(ph.length===1)return true;const t=D[id].st||(D[id].
 function postings(w){const a=INV.get(w);const m=new Map();if(a)for(let j=0;j<a.length;j+=2)m.set(a[j],a[j+1]);return m}
 function phraseDocs(ph){let base=null;for(const w of ph){const p=postings(w);if(!base){base=new Set(p.keys())}else{for(const id of base)if(!p.has(id))base.delete(id)}if(!base.size)break}
   const out=new Set();if(base)for(const id of base)if(hasPhrase(id,ph))out.add(id);return out}
+/* correspondance exacte d'un terme du dictionnaire dans le texte (préfixes arabes و ف ب ك ل ال tolérés) */
+let NT=null;const RX=new Map();
+const nsp=t=>norm(t).replace(/[^a-z0-9\u0621-\u064A]+/g,' ');
+const rxe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function termRe(t){const n=nsp(t).trim();const ar=/[\u0621-\u064A]/.test(n);
+  return new RegExp(ar?' (?:و|ف|ب|ك|ل)?(?:ال|لل)?'+rxe(n.replace(/^ال/,''))+'(?:ه|ها|هم|ات|ين|ون)?(?= )':' '+rxe(n)+'(?:s|x)?(?= )')}
+function conceptDocs(ci){if(RX.has(ci))return RX.get(ci);if(!NT)NT=D.map(d=>' '+nsp(d.text)+' ');
+  const rs=GRAW[ci].map(termRe),out=new Set();NT.forEach((t,id)=>{if(rs.some(r=>r.test(t)))out.add(id)});RX.set(ci,out);return out}
 function parse(q){
   const qt=toks(q),used=new Array(qt.length).fill(false),clauses=[];
   // concepts: longest phrase first
   for(let len=Math.min(6,qt.length);len>=1;len--)for(let i=0;i+len<=qt.length;i++){
     if(used.slice(i,i+len).some(Boolean))continue;
     const ph=qt.slice(i,i+len).join(' ');const ci=GPH.get(ph);if(ci===undefined)continue;
-    for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci],raw:GRAW[ci]});}
+    for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci],raw:GRAW[ci],ci});}
   const hasC=clauses.length>0;
   qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]],opt:hasC})});
   return clauses;
@@ -197,7 +205,7 @@ function run(){
   const cl=parse(q);if(!cl.length)return;
   // docs per clause (union of its phrases)
   const req=cl.filter(c=>!c.opt);
-  const sets=req.map(c=>{const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
+  const sets=req.map(c=>{if(c.ci!==undefined)return conceptDocs(c.ci);const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
   const cnt=new Map();sets.forEach(s=>{for(const id of s)cnt.set(id,(cnt.get(id)||0)+1)});
   let need=req.length,docs=[...cnt].filter(([,c])=>c===need).map(x=>x[0]);
   let partial=false;
