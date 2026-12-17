@@ -97,7 +97,7 @@ $('#ex').innerHTML=EX.map(e=>`<button type="button">${esc(e)}</button>`).join(''
 $('#ex').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#q').value=e.target.textContent;run()}};
 
 /* ---------- normalisation & stemming (arabe + français) ---------- */
-const STOP=new Set('le la les de des du un une et en a au aux est que qui quoi dans pour par sur pas ne ce cet cette ces il elle ils on nous vous je tu se sa son ses leur leurs ou mais donc ni car y avec comme plus tout tous fait faire etre avoir c l d j m n s t qu est-ce quel quelle quels quelles comment pourquoi the of and to is in ان في من على الى عن ما هذا هذه ذلك التي الذي هو هي هم كان يعني او ثم لا لم لن قد مع كل بعض هل اذا عند فيه به لها له انه ايضا كيف لماذا'.split(' '));
+const STOP=new Set('sont suis es etes sommes ont as avez avons peut peuvent peux faut doit doivent dois veut veux puis-je peut-on est-il est-elle sont-ils sont-elles serait seraient quoi dont lui eux moi toi oui non si tres bien alors ainsi aussi encore deja the a an are is it do does can what how why هل يجوز ما حكم le la les de des du un une et en a au aux est que qui quoi dans pour par sur pas ne ce cet cette ces il elle ils on nous vous je tu se sa son ses leur leurs ou mais donc ni car y avec comme plus tout tous fait faire etre avoir c l d j m n s t qu est-ce quel quelle quels quelles comment pourquoi the of and to is in ان في من على الى عن ما هذا هذه ذلك التي الذي هو هي هم كان يعني او ثم لا لم لن قد مع كل بعض هل اذا عند فيه به لها له انه ايضا كيف لماذا'.split(' '));
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}
 const AR=/[؀-ۿ]/;
 function stem(w){
@@ -187,7 +187,8 @@ function parse(q){
     if(used.slice(i,i+len).some(Boolean))continue;
     const ph=qt.slice(i,i+len).join(' ');const ci=GPH.get(ph);if(ci===undefined)continue;
     for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci]});}
-  qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]]})});
+  const hasC=clauses.length>0;
+  qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]],opt:hasC})});
   return clauses;
 }
 function run(){
@@ -195,9 +196,10 @@ function run(){
   try{history.replaceState(null,'','#'+encodeURIComponent(q.replace(/\s+/g,'-')))}catch(e){}
   const cl=parse(q);if(!cl.length)return;
   // docs per clause (union of its phrases)
-  const sets=cl.map(c=>{const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
+  const req=cl.filter(c=>!c.opt);
+  const sets=req.map(c=>{const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
   const cnt=new Map();sets.forEach(s=>{for(const id of s)cnt.set(id,(cnt.get(id)||0)+1)});
-  let need=cl.length,docs=[...cnt].filter(([,c])=>c===need).map(x=>x[0]);
+  let need=req.length,docs=[...cnt].filter(([,c])=>c===need).map(x=>x[0]);
   let partial=false;
   while(!docs.length&&need>1){need--;partial=true;docs=[...cnt].filter(([,c])=>c>=need).map(x=>x[0])}
   // score with BM25 on clause tokens
