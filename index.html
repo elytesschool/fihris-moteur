@@ -122,6 +122,22 @@ function stem(w){
 }
 function toks(s){return (norm(s).match(/[a-z0-9ء-ي]+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)).map(stem).filter(w=>w.length>1)}
 
+/* ---------- recherche floue : exact, puis 1 caractère d'écart, puis 2 (pas plus) ---------- */
+const maxD=w=>w.length<=3?0:w.length<=4?1:2; // mots courts : pas ou peu de tolérance, sinon trop de bruit
+function lev(a,b,k){ // distance d'édition (inversion de 2 lettres = 1), bornée à k ; renvoie k+1 au-delà
+  const n=a.length,m=b.length;if(Math.abs(n-m)>k)return k+1;
+  let p2=null,p=Array.from({length:m+1},(_,j)=>j);
+  for(let i=1;i<=n;i++){const c=[i];let mn=i;
+    for(let j=1;j<=m;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      c[j]=v;if(v<mn)mn=v}
+    if(mn>k)return k+1;p2=p;p=c}
+  return p[m];
+}
+let VOC=null;
+function fuzzy(w){const k=maxD(w),out=new Map();if(!k)return out;if(!VOC)VOC=[...INV.keys()];
+  for(const x of VOC){if(x===w)continue;const d=lev(w,x,k);if(d<=k)out.set(x,d)}return out}
+
 /* ---------- index ---------- */
 let V=[],S=[],P=[],D=[],INV=new Map(),AVG=0;
 async function load(u){const r=await fetch(u);return r.json()}
@@ -174,11 +190,11 @@ function group(hits){ // hits: doc ids ordered
   return {videos:[...vg.values()],posts};
 }
 function render(r){
-  last=r;const {qset,picks,answer,videos,posts}=r;let h='';
+  last=r;const {qset,picks,answer,videos,posts}=r;let h='';const T=id=>(r.tier&&r.tier.get(id))||0;
   
   const items=[];
-  if(tab!=='p')videos.forEach((g,i)=>items.push({k:(g.pick?0:1)*1000+i*2,html:videoCard(g,qset)}));
-  if(tab!=='v')posts.slice(0,40).forEach((pi,i)=>{const pk=picks&&picks.get('p'+pi);items.push({k:(pk?0:1)*1000+i*2+1,html:postCard(pi,qset,!!pk,pk&&pk.why)})});
+  if(tab!=='p')videos.forEach((g,i)=>items.push({k:(g.pick?0:1+Math.min(...g.segs.map(T)))*1e6+i*2,html:videoCard(g,qset)}));
+  if(tab!=='v')posts.slice(0,40).forEach((pi,i)=>{const pk=picks&&picks.get('p'+pi);items.push({k:(pk?0:1+T(S.length+pi))*1e6+i*2+1,html:postCard(pi,qset,!!pk,pk&&pk.why)})});
   items.sort((a,b)=>a.k-b.k);
   $('#res').innerHTML=items.length?items.map(x=>x.html).join(''):'<p class="empty">Aucun résultat. Essaie d\'autres mots, ou pose la question dans l\'autre langue.<br><span dir="rtl" lang="ar">لا توجد نتائج. جرّب كلمات أخرى أو اطرح السؤال باللغة الأخرى.</span></p>';
 }
@@ -203,6 +219,10 @@ function parse(q){
     if(used.slice(i,i+len).some(Boolean))continue;
     const ph=qt.slice(i,i+len).join(' ');const ci=GPH.get(ph);if(ci===undefined)continue;
     for(let k=i;k<i+len;k++)used[k]=true;clauses.push({label:qt.slice(i,i+len).join(' '),phrases:GL[ci],raw:GRAW[ci],ci});}
+  // mot inconnu de l'index : le rapprocher d'un terme du dictionnaire à 1 ou 2 lettres près
+  qt.forEach((w,i)=>{if(used[i]||INV.has(w))return;const k=maxD(w);if(!k)return;let best,bd=k+1;
+    for(const [ph,ci] of GPH){if(ph.includes(' '))continue;const d=lev(w,ph,k);if(d<bd){bd=d;best=ci}}
+    if(best!==undefined){used[i]=true;clauses.push({label:w,phrases:GL[best],raw:GRAW[best],ci:best,fd:bd})}});
   const hasC=clauses.length>0;
   qt.forEach((w,i)=>{if(!used[i])clauses.push({label:w,phrases:[[w]],opt:hasC})});
   return clauses;
@@ -213,18 +233,26 @@ function run(){
   const cl=parse(q);if(!cl.length)return;
   // docs per clause (union of its phrases)
   const req=cl.filter(c=>!c.opt);
-  const sets=req.map(c=>{if(c.ci!==undefined)return conceptDocs(c.ci);const u=new Set();for(const ph of c.phrases)for(const id of phraseDocs(ph))u.add(id);return u});
-  const cnt=new Map();sets.forEach(s=>{for(const id of s)cnt.set(id,(cnt.get(id)||0)+1)});
+  // pour chaque clause : doc -> écart (0 exact, 1 ou 2 caractères près)
+  const sets=req.map(c=>{const m=new Map();
+    if(c.ci!==undefined){for(const id of conceptDocs(c.ci))m.set(id,c.fd||0);return m}
+    for(const ph of c.phrases)for(const id of phraseDocs(ph))m.set(id,0);
+    if(c.phrases.length===1&&c.phrases[0].length===1){c.fz=fuzzy(c.phrases[0][0]);
+      for(const [x,d] of c.fz){const a=INV.get(x);for(let j=0;j<a.length;j+=2){const id=a[j],o=m.get(id);if(o===undefined||d<o)m.set(id,d)}}}
+    return m});
+  const cnt=new Map(),tier=new Map();sets.forEach(s=>{for(const [id,d] of s){cnt.set(id,(cnt.get(id)||0)+1);tier.set(id,Math.max(tier.get(id)||0,d))}});
   let need=req.length,docs=[...cnt].filter(([,c])=>c===need).map(x=>x[0]);
   let partial=false;
   while(!docs.length&&need>1){need--;partial=true;docs=[...cnt].filter(([,c])=>c>=need).map(x=>x[0])}
   // score with BM25 on clause tokens
-  const qw=new Map();for(const c of cl)for(const ph of c.phrases)for(const w of ph)qw.set(w,1);
+  const qw=new Map();for(const c of cl){for(const ph of c.phrases)for(const w of ph)qw.set(w,1);if(c.fz)for(const x of c.fz.keys())if(!qw.has(x))qw.set(x,1)}
   const allowed=new Set(docs);
-  const ranked=bm25(qw).filter(([id])=>allowed.has(id)).slice(0,300).map(x=>x[0]);
+  // exact d'abord, puis à 1 caractère près, puis à 2 ; pertinence BM25 à l'intérieur de chaque niveau
+  const ranked=bm25(qw).filter(([id])=>allowed.has(id)).sort((x,y)=>(tier.get(x[0])-tier.get(y[0]))||(y[1]-x[1])).slice(0,300).map(x=>x[0]);
+  const fuzzyUsed=ranked.some(id=>tier.get(id)>0);
   const syn=cl.filter(c=>c.phrases.length>1);
-  $('#aibox').innerHTML=(syn.length||partial)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents · يشمل البحث أيضاً: '+syn.map(c=>(c.raw||[]).slice(0,10).map(esc).join(', ')).join(' · ')+'. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels. · لا يوجد مقطع يحتوي على كل الكلمات: نتائج جزئية.':''}</p></div>`:'';
-  render({qset:new Set(qw.keys()),...group(ranked)});
+  $('#aibox').innerHTML=(syn.length||partial||fuzzyUsed)?`<div class="ai"><p>${syn.length?'Recherche aussi les équivalents · يشمل البحث أيضاً: '+syn.map(c=>(c.raw||[]).slice(0,10).map(esc).join(', ')).join(' · ')+'. ':''}${fuzzyUsed?(ranked.some(id=>!tier.get(id))?'Après les résultats exacts : résultats approchants (1 ou 2 lettres d\'écart). ':'Aucun résultat exact : résultats approchants (1 ou 2 lettres d\'écart). ')+'· نتائج تقريبية (بفارق حرف أو حرفين) بعد النتائج المطابقة. ':''}${partial?'Aucun passage ne contient tous les mots : résultats partiels. · لا يوجد مقطع يحتوي على كل الكلمات: نتائج جزئية.':''}</p></div>`:'';
+  render({qset:new Set(qw.keys()),tier,...group(ranked)});
   $('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('#f').addEventListener('submit',e=>{e.preventDefault();run()});
